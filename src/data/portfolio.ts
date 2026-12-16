@@ -8,8 +8,8 @@ export const site = {
   address: '54, Lane 4, Indraprasth Colony, Dehradun, Uttarakhand 248005',
 };
 export const about = [
-  'Rahul Rawat is the Founder & Owner of The Wize Company, with 15 years of professional experience. He leads with a hands-on approach, mentoring teams and improving delivery through technology and efficiency.',
-  'His motto is “Detail with Purpose”: clarity, value and long-term impact in every structure the company supports.',
+  'I’m Rahul Rawat, Founder & Owner of The Wize Company. I have 15 years of professional experience and I lead hands-on: mentoring my team and improving how we deliver through technology and efficiency.',
+  'My motto is “Detail with Purpose”. For the fabricators and contractors I work with, that means clarity, value and long-term impact in every structure we support.',
 ];
 export const principles = [
   ['Precision', 'Connections and drawings prepared for fabrication and erection.'],

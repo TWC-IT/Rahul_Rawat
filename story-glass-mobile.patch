@@ -1,0 +1,191 @@
+diff --git a/index.html b/index.html
+index f64a8ad..393c848 100644
+--- a/index.html
++++ b/index.html
+@@ -1,7 +1,7 @@
+ <!doctype html>
+ <html lang="en">
+ <head>
+-<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
++<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+ <title>Rahul Rawat | Founder &amp; Owner, The Wize Company</title>
+ <meta name="description" content="Executive portfolio of Rahul Rawat: structural steel detailing leadership for US fabricators and contractors." />
+ <meta property="og:title" content="Rahul Rawat | The Wize Company" /><meta property="og:description" content="Building confidence through precision." /><meta property="og:type" content="website" />
+diff --git a/src/App.tsx b/src/App.tsx
+index 863ace6..b652d25 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -9,6 +9,10 @@ const Ext = ({ href, children, className }: { href: string; children: ReactNode;
+ const NAV = ['About', 'Expertise', 'Services', 'Projects', 'Contact'];
+ const Links = () => <>{NAV.map((n) => <a key={n} href={`#${n.toLowerCase()}`}>{n}</a>)}<Ext href={site.company}>The Wize Company</Ext></>;
+ 
++const Chapter = ({ n, t, line }: { n: number; t: string; line: string }) => (
++  <p className="chapter"><b>Chapter {n}: {t}</b><span>{line}</span></p>
++);
++
+ function Contact() {
+   const [opened, setOpened] = useState(false);
+   const send = (e: FormEvent<HTMLFormElement>) => {
+@@ -21,7 +25,8 @@ function Contact() {
+   return (
+     <section id="contact" className="wrap split">
+       <div>
+-        <h2>Discuss your project</h2>
++        <Chapter n={6} t="Your project" line="The next frame could be yours." />
++          <h2>Discuss your project</h2>
+         <p>For US steel fabricators and contractors.</p>
+         <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={`tel:${site.phone.replace(/ /g, '')}`}>{site.phone}</a><br />{site.address}</p>
+         <p><Ext href={site.linkedin}>LinkedIn</Ext></p>
+@@ -55,24 +60,29 @@ export default function App() {
+           <h1>Building confidence through precision.</h1>
+           <p className="lead">I’m Rahul Rawat, Founder &amp; Owner of The Wize Company. We support steel fabricators and contractors with structural steel detailing.</p>
+           <p className="actions"><a className="btn primary" href="#expertise">Explore my expertise</a><a className="btn" href="#contact">Get in touch</a></p>
++          <a className="cue" href="#about">Scroll to build the frame</a>
+         </section>
+         <section id="about" className="wrap split">
+           <img className="portrait" src="/images/rahul-portrait.webp" alt="Portrait of Rahul Rawat" width="900" height="1200" loading="lazy" />
+           <div>
+-            <h2>Detail with purpose</h2>
++            <Chapter n={1} t="The foundation" line="Every frame starts at the base. This one starts with the person responsible for it." />
++          <h2>Detail with purpose</h2>
+             {about.map((p) => <p key={p}>{p}</p>)}
+             <dl>{principles.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+           </div>
+         </section>
+         <section id="expertise" className="band"><div className="wrap">
++          <Chapter n={2} t="The columns" line="What holds the work up." />
+           <h2>Expertise</h2>
+           <ul className="tags">{expertise.map((e) => <li key={e}>{e}</li>)}</ul>
+         </div></section>
+         <section id="services" className="wrap">
++          <Chapter n={3} t="The beams" line="How that experience connects to your project." />
+           <h2>Services from The Wize Company</h2>
+           {services.map(([n, d, s]) => <article className="row" key={s}><h3>{n}</h3><p>{d}</p><Ext href={`${site.company}/${s}/`}>Details</Ext></article>)}
+         </section>
+         <section id="projects" className="wrap">
++          <Chapter n={4} t="The frame stands" line="Where drawings become structures." />
+           <h2>Selected company projects</h2>
+           <article className="feature">
+             <div className="shots">{first.images!.map((src) => <img key={src} src={src} alt={`${first.name} steel model view`} loading="lazy" />)}</div>
+@@ -83,6 +93,7 @@ export default function App() {
+           <div className="grid">{rest.map((p) => <article key={p.slug}><h3>{p.name}</h3><p>{p.location}</p><Ext href={`${site.company}/project/${p.slug}/`}>Project page</Ext></article>)}</div>
+         </section>
+         <section id="company" className="band"><div className="wrap">
++          <Chapter n={5} t="The team" line="Behind one name is a company." />
+           <h2>The Wize Company</h2>
+           <p>A structural steel detailing company based in Dehradun, supporting steel construction projects across the United States and beyond.</p>
+           <Ext className="btn primary" href={site.company}>Visit the company website</Ext>
+diff --git a/src/Stage.tsx b/src/Stage.tsx
+index a4d562d..61dea0f 100644
+--- a/src/Stage.tsx
++++ b/src/Stage.tsx
+@@ -15,6 +15,7 @@ const KEYS: [string, View][] = [
+   ['company', { build: 1, angle: -0.7, dist: 70, x: 0.2 }],
+   ['contact', { build: 1, angle: 0.5, dist: 88, x: 0 }],
+ ];
++const CHAPTERS = ['Start', 'The foundation', 'The columns', 'The beams', 'The frame stands', 'The team', 'Your project'];
+ const STAGES = ['Base plates', 'Columns', 'Primary beams', 'Secondary members', 'Bracing', 'Connections', 'Roof framing'];
+ 
+ const iso = ([x, y, z]: V) => [(x - z) * 0.866, (x + z) * 0.5 - y];
+@@ -39,10 +40,15 @@ export default function Stage() {
+   const target = useRef<View>({ ...KEYS[0][1], ...(still && { build: 1 }) });
+   const bar = useRef<HTMLSpanElement>(null);
+   const label = useRef<HTMLSpanElement>(null);
++  const rail = useRef<HTMLElement>(null);
+ 
+   useEffect(() => {
+     const lenis = still ? null : new Lenis({ lerp: 0.085, anchors: true });
+     let frame = 0;
++    const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
++    if (!still) document.querySelectorAll<HTMLElement>('.chapter, main h2, .row, .tags li, dl div, .grid article, .feature, .portrait, form').forEach((el, n) => {
++      el.classList.add('reveal'); el.style.setProperty('--d', `${(n % 4) * 90}ms`); io.observe(el);
++    });
+     const tick = (time: number) => {
+       lenis?.raf(time);
+       const mid = scrollY + innerHeight / 2;
+@@ -55,10 +61,12 @@ export default function Stage() {
+       if (!still) (Object.keys(a) as (keyof View)[]).forEach((k) => (target.current[k] = a[k] + (b[k] - a[k]) * t));
+       bar.current!.style.transform = `scaleX(${scrollY / Math.max(1, document.body.scrollHeight - innerHeight)})`;
+       label.current!.textContent = STAGES[Math.min(6, Math.floor(target.current.build * 7))];
++      const now = t > 0.5 ? i + 1 : i;
++      Array.from(rail.current!.children).forEach((c, n) => c.classList.toggle('on', n === now));
+       frame = requestAnimationFrame(tick);
+     };
+     frame = requestAnimationFrame(tick);
+-    return () => { cancelAnimationFrame(frame); lenis?.destroy(); };
++    return () => { cancelAnimationFrame(frame); lenis?.destroy(); io.disconnect(); };
+   }, [still]);
+ 
+   return (
+@@ -67,6 +75,9 @@ export default function Stage() {
+         {webgl ? <Guard><Suspense fallback={<Fallback />}><Scene target={target} /></Suspense></Guard> : <Fallback />}
+       </div>
+       <div className="progress" aria-hidden><span ref={bar} /></div>
++      <nav className="rail" ref={rail} aria-label="Story chapters">
++        {KEYS.map(([id], n) => <a key={id} href={`#${id}`}><span>{CHAPTERS[n]}</span></a>)}
++      </nav>
+       <div className="hud" aria-hidden>
+         <span ref={label} />
+         {!site.modelUrl && <small>Illustrative study, not a Tekla export</small>}
+diff --git a/src/styles.css b/src/styles.css
+index 2534021..b720298 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -32,4 +32,28 @@ dl div{border-top:1px solid var(--line);padding:.9rem 0}dt{font-weight:700}dd{co
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}.grid article{background:linear-gradient(160deg,#2a343f,#141a20);padding:1.5rem;border-radius:10px;border:1px solid var(--line);transition:transform .25s,border-color .25s}.grid article:hover{transform:translateY(-4px);border-color:var(--orange)}
+ form{display:grid;gap:1rem}label{display:grid;gap:.3rem;font-weight:500}input,textarea{font:inherit;color:inherit;background:#0b0f13;border:1px solid #c8d4e033;border-radius:6px;padding:.75rem;width:100%}
+ footer{margin-bottom:0}footer.wrap{margin-bottom:4rem;color:var(--muted)}footer nav{margin-bottom:1rem}
+-@media(max-width:860px){.menu{display:block}nav{display:none}header nav.open{display:flex;position:absolute;top:100%;inset-inline:0;flex-direction:column;background:var(--bg);padding:1.5rem 4vw}footer nav{display:flex}.split,.shots{grid-template-columns:1fr}.wrap,.band>.wrap,#about,#services{margin:14vh auto}.hero{justify-content:flex-start;padding-top:7rem}.hud small{font-size:.7rem}}
++/* glass */
++.wrap,.band>.wrap{position:relative;background:linear-gradient(145deg,#ffffff1c,#ffffff08 35%,#10182266);border:0;border-radius:24px;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 1px #ffffff40,0 30px 80px #0008;text-shadow:0 1px 10px #0009}
++.wrap::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,#ffffff80,#ffffff0d 35%,#ffffff05 65%,#f28c2880);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
++.row,.tags li,dl div,.grid article{background:linear-gradient(150deg,#ffffff17,#ffffff05);border:1px solid #ffffff1f;border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:.8rem;box-shadow:inset 0 1px #ffffff1f}
++h1,h2{text-shadow:none}input,textarea{background:#0b0f1399}
++/* story */
++.chapter{display:grid;gap:.2rem;margin-bottom:1.5rem;padding-left:1rem;border-left:3px solid var(--orange)}.chapter b{color:var(--orange)}.chapter span{color:var(--muted)}
++.cue{margin-top:2.5rem;color:var(--muted);text-decoration:none;width:max-content}.cue::after{content:'';display:block;width:2px;height:2.5rem;margin:.6rem auto 0;background:linear-gradient(var(--orange),transparent);animation:drop 1.8s ease-in-out infinite}
++@keyframes drop{50%{transform:translateY(10px);opacity:.4}}
++.rail{position:fixed;left:1.2vw;top:50%;translate:0 -50%;z-index:6;display:grid;gap:.4rem}.rail a{display:flex;align-items:center;gap:.6rem;height:24px}.rail a::before{content:'';width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);transition:.3s}.rail a.on::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 12px var(--orange)}.rail span{opacity:0;transition:opacity .2s;font-size:.85rem}.rail a:hover span,.rail a:focus-visible span{opacity:1}
++.reveal{opacity:0;translate:0 28px;transition:opacity .7s var(--d),translate .7s var(--d),transform .25s,border-color .25s,padding .25s,color .25s}.reveal.in{opacity:1;translate:0 0}
++@media(max-width:860px){
++body{font-size:1rem}.backdrop{height:100lvh}
++.menu{display:block;min-height:44px;min-width:72px}header{padding:.7rem 4vw}nav{display:none}
++header nav.open{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;inset-inline:0;background:#0d1116fa;padding:.5rem 6vw 1.5rem}header nav.open a{padding:.9rem 0;border-bottom:1px solid var(--line);font-size:1.15rem}
++footer nav{display:flex}.rail,.hud small{display:none}.hud{right:auto;left:4vw;bottom:calc(.6rem + env(safe-area-inset-bottom));font-size:.8rem}
++h1{font-size:clamp(2.4rem,11vw,3.6rem);margin-bottom:1rem}
++.hero{justify-content:flex-end;padding:42svh 5vw 3.5rem;background:linear-gradient(transparent 35%,#0d1116d9 75%)}.lead{font-size:1rem}.actions{flex-direction:column;gap:.7rem}.actions .btn{text-align:center}.cue{display:none}
++.wrap,.band>.wrap,#about,#services,#expertise>.wrap,#company>.wrap,footer.wrap{width:94vw;margin:38svh auto 0;padding:1.4rem;border-radius:20px}
++footer.wrap{margin:3rem auto 4rem}#expertise,#company{display:block;min-height:0}
++.split,.shots{grid-template-columns:1fr}.shots img{max-height:14rem}.portrait{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
++.grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem}.grid article{scroll-snap-align:start}
++input,textarea{font-size:16px}form .btn{width:100%}
++}
++@media(prefers-reduced-motion:reduce){.cue::after{animation:none}}
+diff --git a/src/three/Scene.tsx b/src/three/Scene.tsx
+index b71e2ee..2d8ed49 100644
+--- a/src/three/Scene.tsx
++++ b/src/three/Scene.tsx
+@@ -92,11 +92,12 @@ function Rig({ target, view }: { target: Ref; view: Ref }) {
+     const v = view.current, t = target.current;
+     (Object.keys(v) as (keyof View)[]).forEach((k) => (v[k] = damp(v[k], t[k], 3.2, dt)));
+     const aspect = size.width / size.height;
+-    const d = v.dist * Math.max(1, 1.3 / aspect);
++    const d = v.dist * Math.max(1, 0.9 / aspect);
++    if (scene.fog instanceof THREE.Fog) { scene.fog.near = d * 0.9; scene.fog.far = d * 2.4; }
+     const angle = v.angle + pointer.x * 0.05;
+     camera.position.set(Math.sin(angle) * d * 0.82, d * 0.5, Math.cos(angle) * d * 0.82);
+     camera.lookAt(0, 0, 0);
+-    (camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, aspect > 1 ? -size.width * v.x : 0, aspect > 1 ? 0 : -size.height * 0.18, size.width, size.height);
++    (camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, aspect > 1 ? -size.width * v.x : 0, aspect > 1 ? 0 : size.height * 0.2, size.width, size.height);
+   });
+   return null;
+ }
+@@ -104,7 +105,7 @@ function Rig({ target, view }: { target: Ref; view: Ref }) {
+ export default function Scene({ target }: { target: Ref }) {
+   const view = useRef<View>({ ...target.current });
+   return (
+-    <Canvas dpr={[1, 1.5]} camera={{ fov: 36, far: 700 }} eventSource={document.body} eventPrefix="client" aria-hidden>
++    <Canvas dpr={[1, matchMedia('(max-width: 860px)').matches ? 1.25 : 1.5]} camera={{ fov: 36, far: 700 }} eventSource={document.body} eventPrefix="client" aria-hidden>
+       <fog attach="fog" args={['#0d1116', 90, 210]} />
+       <directionalLight position={[30, 50, 20]} intensity={1.6} />
+       <directionalLight position={[-40, 14, -30]} intensity={1.8} color="#f28c28" />

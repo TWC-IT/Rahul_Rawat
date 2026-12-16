@@ -6,8 +6,12 @@ import { projects } from './data/projects';
 const Ext = ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => (
   <a href={href} className={className} target="_blank" rel="noopener noreferrer">{children} ↗</a>
 );
-const NAV = ['About', 'Expertise', 'Services', 'Projects', 'Contact'];
+const NAV = ['About', 'Approach', 'Expertise', 'Work', 'Contact'];
 const Links = () => <>{NAV.map((n) => <a key={n} href={`#${n.toLowerCase()}`}>{n}</a>)}<Ext href={site.company}>The Wize Company</Ext></>;
+
+const Chapter = ({ n, t, line }: { n: number; t: string; line: string }) => (
+  <p className="chapter"><b>Chapter {n}: {t}</b><span>{line}</span></p>
+);
 
 function Contact() {
   const [opened, setOpened] = useState(false);
@@ -21,7 +25,8 @@ function Contact() {
   return (
     <section id="contact" className="wrap split">
       <div>
-        <h2>Discuss your project</h2>
+        <Chapter n={6} t="Your project" line="The next frame could be yours." />
+          <h2>Talk to me about your project</h2>
         <p>For US steel fabricators and contractors.</p>
         <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={`tel:${site.phone.replace(/ /g, '')}`}>{site.phone}</a><br />{site.address}</p>
         <p><Ext href={site.linkedin}>LinkedIn</Ext></p>
@@ -43,6 +48,7 @@ export default function App() {
   const [first, ...rest] = projects;
   return (
     <>
+      <a className="skip" href="#about">Skip to content</a>
       <Stage />
       <header>
         <a className="brand" href="#top">Rahul Rawat</a>
@@ -51,29 +57,37 @@ export default function App() {
       </header>
       <main>
         <section id="top" className="hero">
-          <p className="kicker">Structural steel detailing and professional leadership</p>
-          <h1>Building confidence through precision.</h1>
-          <p className="lead">I’m Rahul Rawat, Founder &amp; Owner of The Wize Company. We support steel fabricators and contractors with structural steel detailing.</p>
-          <p className="actions"><a className="btn primary" href="#expertise">Explore my expertise</a><a className="btn" href="#contact">Get in touch</a></p>
-        </section>
-        <section id="about" className="wrap split">
-          <img className="portrait" src="/images/rahul-portrait.webp" alt="Portrait of Rahul Rawat" width="900" height="1200" loading="lazy" />
-          <div>
-            <h2>Detail with purpose</h2>
-            {about.map((p) => <p key={p}>{p}</p>)}
-            <dl>{principles.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+          <div className="intro">
+            <h1>Rahul<br />Rawat</h1>
+            <p className="role">Founder &amp; Owner, The Wize Company</p>
+            <p className="lead">I build confidence through precision, with 15 years of professional experience behind the way I lead.</p>
+            <p className="actions"><a className="btn primary" href="#contact">Talk to me</a><a className="btn" href="#about">My story</a></p>
           </div>
+          <img className="me" src="/images/rahul-portrait.webp" alt="Rahul Rawat" width="900" height="1200" />
         </section>
-        <section id="expertise" className="band"><div className="wrap">
-          <h2>Expertise</h2>
+        <section id="about" className="wrap">
+          <Chapter n={1} t="The foundation" line="Who I am." />
+          <h2>Detail with purpose</h2>
+          {about.map((p) => <p key={p}>{p}</p>)}
+        </section>
+        <section id="approach" className="wrap">
+          <Chapter n={2} t="The columns" line="What I hold every job to." />
+          <h2>How I work</h2>
+          <dl>{principles.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        </section>
+        <section id="expertise" className="wrap">
+          <Chapter n={3} t="The beams" line="What I bring to your project." />
+          <h2>My expertise</h2>
           <ul className="tags">{expertise.map((e) => <li key={e}>{e}</li>)}</ul>
-        </div></section>
-        <section id="services" className="wrap">
-          <h2>Services from The Wize Company</h2>
-          {services.map(([n, d, s]) => <article className="row" key={s}><h3>{n}</h3><p>{d}</p><Ext href={`${site.company}/${s}/`}>Details</Ext></article>)}
+          <p>Delivered through my company: {services.map(([n]) => n.toLowerCase()).join(', ')}.</p>
         </section>
-        <section id="projects" className="wrap">
-          <h2>Selected company projects</h2>
+        <section id="motto" className="quote">
+          <blockquote>Detail with purpose, in every connection and every structure.</blockquote>
+          <p>Rahul Rawat</p>
+        </section>
+        <section id="work" className="wrap">
+          <Chapter n={5} t="The frame stands" line="Work from the company I lead." />
+          <h2>Selected work</h2>
           <article className="feature">
             <div className="shots">{first.images!.map((src) => <img key={src} src={src} alt={`${first.name} steel model view`} loading="lazy" />)}</div>
             <h3>{first.name}</h3>
@@ -82,16 +96,11 @@ export default function App() {
           </article>
           <div className="grid">{rest.map((p) => <article key={p.slug}><h3>{p.name}</h3><p>{p.location}</p><Ext href={`${site.company}/project/${p.slug}/`}>Project page</Ext></article>)}</div>
         </section>
-        <section id="company" className="band"><div className="wrap">
-          <h2>The Wize Company</h2>
-          <p>A structural steel detailing company based in Dehradun, supporting steel construction projects across the United States and beyond.</p>
-          <Ext className="btn primary" href={site.company}>Visit the company website</Ext>
-        </div></section>
         <Contact />
       </main>
-      <footer className="wrap">
-        <p>Rahul Rawat, Founder &amp; Owner. Precision in every detail.</p>
-        <nav aria-label="Footer"><Links /><Ext href={site.linkedin}>LinkedIn</Ext></nav>
+      <footer>
+        <p>Rahul Rawat. Precision in every detail.</p>
+        <nav aria-label="Footer"><Ext href={site.linkedin}>LinkedIn</Ext><Ext href={site.company}>The Wize Company</Ext></nav>
         <p>© {new Date().getFullYear()} Rahul Rawat</p>
       </footer>
     </>
